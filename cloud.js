@@ -4,7 +4,7 @@
   const KEY = 'sb_publishable_oJA0YZdlrZ_opKIzZS_iVQ_ApVPpEdj';
   const ANON_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5eHR1d3F4aW1hcmt5bHp1Z3N4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTM2MzMsImV4cCI6MjExMTUyOTYzM30.mwVPH-WcbeseET41kAyLesCK5BwHAwLhCszP7l_cBSE';
   const SESSION_KEY = 'uvstylo_cloud_session_v1';
-  const OWNER_EMAIL = 'uvstylo@gmail.com';
+  const OWNER_EMAIL = 'uvstylowholesale@gmail.com';
   let session = readSession();
   const callbackParams = new URLSearchParams(location.hash.slice(1));
   if (callbackParams.get('access_token')) {

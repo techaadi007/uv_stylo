@@ -8,7 +8,7 @@ Open `index.html` on the hosted site. The catalog reads its shared products, cat
 
 ## Owner studio
 
-Open `admin.html` on the same website host. On first use, choose **Create the owner account**, enter `Uvstylo@gmail.com`, and set a fresh password directly in the form. Confirm the account from the owner's email, return to `admin.html`, and sign in. Do not reuse passwords that were shared in chat.
+Open `admin.html` on the same website host. On first use, choose **Create the owner account**, enter `uvstylowholesale@gmail.com`, and set a fresh password directly in the form. Confirm the account from the owner's email, return to `admin.html`, and sign in. Do not reuse passwords that were shared in chat.
 
 The owner studio can edit products, prices, stock, MOQ, product images, collections, cover photos, business details, social links, logo and hero fallback images. Saved changes publish to the shared catalog so customers see them after refreshing. Photo uploads use the `uv-stylo-media` public-read bucket; only the authenticated owner email can upload or change catalog data.
 
@@ -16,7 +16,7 @@ The owner studio can edit products, prices, stock, MOQ, product images, collecti
 
 - Project: `uv-stylo-wholesale` (`qyxtuwqximarkylzugsx`, region `ap-south-1`)
 - Table: `public.catalog_state` (one `main` row for categories, products and settings)
-- RLS: catalog is public to read; writes are restricted in the database to the authenticated `uvstylo@gmail.com` JWT email.
+- RLS: catalog is public to read; writes are restricted in the database to the authenticated `uvstylowholesale@gmail.com` JWT email.
 - Browser code contains only publishable and public anon keys; no service-role key is used.
 - Schema migration: `supabase/migrations/20261129120000_catalog_state.sql`
 
