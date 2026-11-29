@@ -8,6 +8,19 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+  <div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <form class="auth-card" id="authForm">
+      <a class="admin-brand auth-brand" href="index.html"><span class="brand-mark"><img src="assets/uv-stylo-logo.png" alt=""></span><span><b>UV STYLO</b><small>OWNER STUDIO</small></span></a>
+      <span class="eyebrow">SECURE STORE ACCESS</span><h1 id="authTitle">Owner sign in</h1>
+      <p id="authDescription">Sign in to manage products, pricing, photos and store details.</p>
+      <label>Email address<input id="authEmail" type="email" autocomplete="username" value="Uvstylo@gmail.com" required></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required></label>
+      <p class="auth-error" id="authMessage" role="status" aria-live="polite"></p>
+      <button class="btn btn-gold auth-submit" id="authSubmit" type="submit">Sign in securely</button>
+      <button class="auth-switch" id="authSwitch" type="button">First time? Create the owner account</button>
+      <small class="auth-footnote">Only the UV Stylo owner account can publish catalog changes.</small>
+    </form>
+  </div>
   <div class="admin-shell">
     <aside class="sidebar">
       <a class="admin-brand" href="index.html"><span class="brand-mark"><img src="assets/uv-stylo-logo.png" alt=""></span><span><b>UV STYLO</b><small>OWNER STUDIO</small></span></a>
@@ -22,8 +35,8 @@
       <div class="sidebar-bottom"><span class="online-dot"></span><span>Catalog workspace</span><a href="index.html">Open storefront ↗</a></div>
     </aside>
     <main class="main-area">
-      <header class="topbar"><div class="mobile-brand"><img src="assets/uv-stylo-logo.png" alt=""><span>UV STYLO <small>OWNER STUDIO</small></span></div><div class="crumb"><span>UV STYLO</span><b>/</b><strong id="pageTitle">Overview</strong></div><div class="top-actions"><button class="btn btn-quiet" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn btn-gold" id="exportBtn">Export backup <span>↓</span></button></div></header>
-      <div class="notice"><span class="notice-icon">i</span><div><strong>Owner login setup is pending</strong><p>This static catalog currently saves edits in this browser. Configure secure shared sign-in and cloud saving before relying on changes across devices or publishing them to every customer.</p></div></div>
+      <header class="topbar"><div class="mobile-brand"><img src="assets/uv-stylo-logo.png" alt=""><span>UV STYLO <small>OWNER STUDIO</small></span></div><div class="crumb"><span>UV STYLO</span><b>/</b><strong id="pageTitle">Overview</strong></div><div class="top-actions"><button class="btn btn-quiet" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn btn-gold" id="exportBtn">Export backup <span>↓</span></button><button class="btn btn-quiet" id="signOutBtn">Sign out</button></div></header>
+      <div class="notice"><span class="notice-icon">✓</span><div><strong>Shared catalog is connected</strong><p>Changes you save here are published to the storefront and shared with every visitor. Product and collection photos are stored securely for the owner account.</p></div></div>
       <section class="view active" id="view-overview">
         <div class="welcome-row"><div><span class="eyebrow">STORE CONTROL</span><h1>Good to see you, <em>Owner.</em></h1><p>Manage your wholesale catalog, imagery and store information in one place.</p></div><button class="btn btn-gold" data-open-view="products">Manage products <span>→</span></button></div>
         <div class="stat-grid"><article class="stat-card"><span class="stat-icon">▦</span><small>CATALOG ITEMS</small><strong id="statProducts">508</strong><span class="stat-note">Across all collections</span></article><article class="stat-card"><span class="stat-icon">◈</span><small>COLLECTIONS</small><strong id="statCollections">11</strong><span class="stat-note">Product groups</span></article><article class="stat-card"><span class="stat-icon">₹</span><small>PRICE CONTROL</small><strong>Ready</strong><span class="stat-note">Edit any item price</span></article><article class="stat-card"><span class="stat-icon">▧</span><small>IMAGE LIBRARY</small><strong>Editable</strong><span class="stat-note">Upload photos for products</span></article></div>
@@ -38,6 +51,6 @@
   </div>
   <dialog class="edit-dialog" id="productDialog"><form id="productForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">PRODUCT DETAILS</span><h2 id="dialogTitle">Edit product</h2></div><button type="button" class="close-btn" id="closeDialog" aria-label="Close">×</button></div><input id="editId" type="hidden"><div class="edit-grid"><label>Product name<input id="editName" required maxlength="100"></label><label>Model / product type<input id="editModel" maxlength="100"></label><label>Collection<select id="editCategory" required></select></label><label>Minimum order quantity<input id="editMoq" type="number" min="1" step="1" required></label><label>Wholesale price (₹)<input id="editPrice" type="number" min="0" step="1" required></label><label>Stock status<select id="editStatus"><option>AVAILABLE</option><option>STOCK OUT</option></select></label><label class="edit-photo field-wide"><span>Product photo</span><div class="photo-edit-row"><div class="edit-photo-preview"><img id="editPhotoPreview" alt="Product preview"></div><div><input id="editPhotoUrl" placeholder="Image path or URL"><label class="file-pick">Upload replacement photo<input id="editPhotoFile" type="file" accept="image/*"></label><small>Upload a clear product image. Existing product photo is kept until you replace it.</small></div></div></label></div><div class="dialog-actions"><button type="button" class="btn btn-danger" id="deleteProduct">Remove product</button><span></span><button type="button" class="btn btn-quiet" id="cancelDialog">Cancel</button><button class="btn btn-gold" type="submit">Save product</button></div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="admin.js" defer></script>
+  <script src="cloud.js"></script><script src="admin.js" defer></script>
 </body>
 </html>

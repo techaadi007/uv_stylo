@@ -19,7 +19,7 @@
   const money = value => '₹' + Number(value || 0).toLocaleString('en-IN');
   const initialSettings = {...DEFAULTS, ...safeRead(SETTINGS_KEY, {})};
   let catalog = {categories: [], products: []}, products = [], settings = initialSettings;
-  let visibleLimit = 120, photoDraft = '', removedProducts = [];
+  let visibleLimit = 120, photoDraft = '', removedProducts = [], cloudReady = false, authMode = 'signin', publishQueue = Promise.resolve();
 
   function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); }
   function categoryName(id) { return settings.collections?.[id]?.title || catalog.categories.find(category => category.id === id)?.title || id || 'Unassigned'; }
@@ -29,8 +29,22 @@
     return source.map(item => ({...item, ...(edits.get(item.id) || {})})).filter(item => !item.deleted)
       .concat([...edits.values()].filter(item => !source.some(base => base.id === item.id) && !item.deleted));
   }
-  function persistProducts() { if (safeWrite(PRODUCTS_KEY, [...products, ...removedProducts])) { $('statProducts').textContent = products.length.toLocaleString('en-IN'); $('productNavCount').textContent = products.length.toLocaleString('en-IN'); return true; } return false; }
-  function persistSettings() { return safeWrite(SETTINGS_KEY, settings); }
+  function publishCloud() {
+    if (!cloudReady) return;
+    publishQueue = publishQueue.catch(() => {}).then(async () => {
+      const hostImage = async value => typeof value === 'string' && value.startsWith('data:image/') ? window.UVStyloCloud.uploadImage(value, 'catalog') : value;
+      for (const product of products) product.img = await hostImage(product.img);
+      for (const product of removedProducts) product.img = await hostImage(product.img);
+      if (settings.logo) settings.logo = await hostImage(settings.logo);
+      settings.heroImages = await Promise.all((settings.heroImages || []).map(hostImage));
+      for (const [id, collection] of Object.entries(settings.collections || {})) if (collection.coverImage) settings.collections[id].coverImage = await hostImage(collection.coverImage);
+      safeWrite(PRODUCTS_KEY, [...products, ...removedProducts]); safeWrite(SETTINGS_KEY, settings);
+      await window.UVStyloCloud.saveCatalog({categories:catalog.categories, products:[...products, ...removedProducts], settings});
+      toast('Changes published to the live catalog');
+    }).catch(error => toast(`Could not publish: ${error.message}`));
+  }
+  function persistProducts() { if (safeWrite(PRODUCTS_KEY, [...products, ...removedProducts])) { $('statProducts').textContent = products.length.toLocaleString('en-IN'); $('productNavCount').textContent = products.length.toLocaleString('en-IN'); publishCloud(); return true; } return false; }
+  function persistSettings() { const saved = safeWrite(SETTINGS_KEY, settings); if (saved) publishCloud(); return saved; }
   function fillCategorySelects() {
     const options = catalog.categories.map(c => `<option value="${escape(c.id)}">${escape(c.title)}</option>`).join('');
     $('categoryFilter').insertAdjacentHTML('beforeend', options);
@@ -73,7 +87,7 @@
   }
   async function previewUpload(input, preview, callback, maxSide) {
     const file = input.files?.[0]; if (!file) return;
-    try { const data = await imageData(file, maxSide); preview.src = data; callback(data); toast('Image ready · compressed for the catalog'); }
+    try { const data = await imageData(file, maxSide); const publicUrl = await window.UVStyloCloud.uploadImage(data, 'catalog'); preview.src = publicUrl; callback(publicUrl); toast('Photo uploaded and ready to publish'); }
     catch (error) { toast(error.message || 'Could not read that image.'); }
     input.value = '';
   }
@@ -132,14 +146,19 @@
   }
   async function importBackup(file) {
     try { const data = JSON.parse(await file.text()); if (data.format !== 'uv-stylo-store-backup' || !Array.isArray(data.products) || !data.settings) throw new Error('This is not a UV Stylo backup file.');
-      removedProducts = data.products.filter(item => item.deleted); products = data.products.filter(item => !item.deleted); settings = {...DEFAULTS, ...data.settings}; persistProducts(); persistSettings(); loadSettingsForm(); renderProducts(); renderCollections(); renderHero(); toast('Backup imported successfully');
+      removedProducts = data.products.filter(item => item.deleted); products = data.products.filter(item => !item.deleted); settings = {...DEFAULTS, ...data.settings}; safeWrite(PRODUCTS_KEY,[...products,...removedProducts]); safeWrite(SETTINGS_KEY,settings); publishCloud(); loadSettingsForm(); renderProducts(); renderCollections(); renderHero(); toast('Backup imported and publishing');
     } catch (error) { toast(error.message || 'Could not import this backup.'); }
   }
 
   async function init() {
     try { catalog = await (await fetch('assets/catalog.json', {cache:'no-store'})).json(); }
     catch { document.body.innerHTML = '<main style="max-width:600px;margin:12vh auto;padding:24px;color:#f5f5f5;font:16px DM Sans,Arial"><h1>Open the owner studio from the live website</h1><p>The catalog file could not be loaded. Open <b>admin.html</b> from the website host or run the project through a local web server.</p><a href="index.html" style="color:#f0d982">Return to catalog</a></main>'; return; }
-    products = normalizeProducts(catalog.products); settings.collections ||= {}; settings.heroImages ||= [];
+    try {
+      const shared = await window.UVStyloCloud.loadCatalog();
+      if (shared) { catalog.categories = shared.categories || catalog.categories; products = (shared.products || []).filter(item => !item.deleted); removedProducts = (shared.products || []).filter(item => item.deleted); settings = {...DEFAULTS, ...(shared.settings || {})}; }
+      else products = normalizeProducts(catalog.products);
+    } catch (error) { $('authMessage').textContent = `Catalog connection issue: ${error.message}`; products = normalizeProducts(catalog.products); }
+    settings.collections ||= {}; settings.heroImages ||= []; cloudReady = true;
     $('statProducts').textContent = products.length.toLocaleString('en-IN'); $('productNavCount').textContent = products.length.toLocaleString('en-IN'); $('statCollections').textContent = catalog.categories.length;
     fillCategorySelects(); loadSettingsForm(); renderProducts();
     document.querySelectorAll('.side-link').forEach(link => link.addEventListener('click', () => showView(link.dataset.view)));
@@ -151,14 +170,41 @@
     $('closeDialog').addEventListener('click', closeEditor); $('cancelDialog').addEventListener('click', closeEditor);
     $('editPhotoUrl').addEventListener('input', () => { photoDraft = $('editPhotoUrl').value.trim(); $('editPhotoPreview').src = photoDraft || 'assets/collections/original.svg'; });
     $('editPhotoFile').addEventListener('change', event => previewUpload(event.target, $('editPhotoPreview'), data => { photoDraft = data; $('editPhotoUrl').value = ''; }, 1200));
-    $('productForm').addEventListener('submit', event => { event.preventDefault(); const product = products.find(item => item.id === $('editId').value); if (!product) return; Object.assign(product,{name:$('editName').value.trim(),model:$('editModel').value.trim(),category:$('editCategory').value,moq:Math.max(1,Number($('editMoq').value)),price:Math.max(0,Number($('editPrice').value)),status:$('editStatus').value,img:photoDraft||$('editPhotoUrl').value.trim(),deleted:false}); if (persistProducts()) { $('productDialog').close(); renderProducts(); toast('Product saved to this device'); } });
-    $('deleteProduct').addEventListener('click', () => { const product=products.find(item=>item.id===$('editId').value); if (!product || !confirm(`Remove “${product.name}” from this catalog draft?`)) return; removedProducts.push({...product,deleted:true}); products=products.filter(item=>item.id!==product.id); persistProducts(); $('productDialog').close(); renderProducts(); toast('Product removed from this draft'); });
-    $('saveCollections').addEventListener('click', () => { persistSettings(); toast('Collection edits saved to this device'); });
-    $('saveStore').addEventListener('click', () => { collectSettings(); if (!settings.ownerWhatsapp || !settings.address) { toast('WhatsApp and store address are required.'); return; } if (persistSettings()) toast('Store details saved to this device'); });
+    $('productForm').addEventListener('submit', event => { event.preventDefault(); const product = products.find(item => item.id === $('editId').value); if (!product) return; Object.assign(product,{name:$('editName').value.trim(),model:$('editModel').value.trim(),category:$('editCategory').value,moq:Math.max(1,Number($('editMoq').value)),price:Math.max(0,Number($('editPrice').value)),status:$('editStatus').value,img:photoDraft||$('editPhotoUrl').value.trim(),deleted:false}); if (persistProducts()) { $('productDialog').close(); renderProducts(); toast('Product saved and shared'); } });
+    $('deleteProduct').addEventListener('click', () => { const product=products.find(item=>item.id===$('editId').value); if (!product || !confirm(`Remove “${product.name}” from the live catalog?`)) return; removedProducts.push({...product,deleted:true}); products=products.filter(item=>item.id!==product.id); persistProducts(); $('productDialog').close(); renderProducts(); toast('Product removed from live catalog'); });
+    $('saveCollections').addEventListener('click', () => { persistSettings(); toast('Collection edits saved and shared'); });
+    $('saveStore').addEventListener('click', () => { collectSettings(); if (!settings.ownerWhatsapp || !settings.address) { toast('WhatsApp and store address are required.'); return; } if (persistSettings()) toast('Store details saved and shared'); });
     $('logoFile').addEventListener('change', event => previewUpload(event.target, $('logoPreview'), data => { settings.logo=data; }, 1000));
-    $('saveHero').addEventListener('click', () => { persistSettings(); toast('Hero images saved to this device'); });
+    $('saveHero').addEventListener('click', () => { persistSettings(); toast('Hero images saved and shared'); });
     $('exportBtn').addEventListener('click', exportBackup); $('importBtn').addEventListener('click', () => $('importFile').click());
     $('importFile').addEventListener('change', event => { if (event.target.files?.[0]) importBackup(event.target.files[0]); event.target.value=''; });
   }
-  init();
+  async function enterOwnerStudio(session) {
+    if (!session) return;
+    if (!session?.user?.email || session.user.email.toLowerCase() !== window.UVStyloCloud.ownerEmail) { $('authMessage').textContent = `Access is limited to ${window.UVStyloCloud.ownerEmail}.`; await window.UVStyloCloud.signOut(); return; }
+    document.body.classList.add('owner-ready'); $('authGate').hidden = true; $('authMessage').textContent = ''; await init();
+  }
+  $('authForm').addEventListener('submit', async event => {
+    event.preventDefault(); const card = event.currentTarget; card.setAttribute('aria-busy','true'); $('authMessage').textContent = '';
+    try {
+      const email = $('authEmail').value.trim(), password = $('authPassword').value;
+      if (authMode === 'signup') {
+        const result = await window.UVStyloCloud.signUp(email, password);
+        if (result.access_token) await enterOwnerStudio(await window.UVStyloCloud.getSession());
+        else $('authMessage').textContent = 'Check your email for the confirmation link, then return here and sign in.';
+      } else await enterOwnerStudio(await window.UVStyloCloud.signIn(email, password));
+    } catch (error) { $('authMessage').textContent = error.message || 'Could not complete sign-in.'; }
+    finally { card.removeAttribute('aria-busy'); }
+  });
+  $('authSwitch').addEventListener('click', () => {
+    authMode = authMode === 'signin' ? 'signup' : 'signin';
+    $('authTitle').textContent = authMode === 'signup' ? 'Create owner account' : 'Owner sign in';
+    $('authDescription').textContent = authMode === 'signup' ? 'Create a new secure password for the UV Stylo owner account. Do not reuse a password shared in chat.' : 'Sign in to manage products, pricing, photos and store details.';
+    $('authPassword').autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
+    $('authSubmit').textContent = authMode === 'signup' ? 'Create secure account' : 'Sign in securely';
+    $('authSwitch').textContent = authMode === 'signup' ? 'Already set up? Sign in' : 'First time? Create the owner account';
+    $('authMessage').textContent = '';
+  });
+  $('signOutBtn').addEventListener('click', async () => { await window.UVStyloCloud.signOut(); document.body.classList.remove('owner-ready'); $('authGate').hidden = false; });
+  window.UVStyloCloud.getSession().then(enterOwnerStudio).catch(() => {});
 })();
