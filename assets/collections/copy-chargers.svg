@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="330" viewBox="0 0 428 330" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="20" y1="0" x2="411" y2="330" gradientUnits="userSpaceOnUse"><stop stop-color="#1B2433"/><stop offset=".55" stop-color="#111A2A"/><stop offset="1" stop-color="#33342F"/></linearGradient>
+    <linearGradient id="gold" x1="34" y1="24" x2="387" y2="307" gradientUnits="userSpaceOnUse"><stop stop-color="#E4CF91"/><stop offset=".5" stop-color="#A98D50"/><stop offset="1" stop-color="#665638"/></linearGradient>
+    <linearGradient id="charger" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0F0E9"/><stop offset=".48" stop-color="#BFC4C5"/><stop offset="1" stop-color="#707985"/></linearGradient>
+    <filter id="shadow" x="175" y="65" width="234" height="235" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect x="1" y="1" width="426" height="328" rx="28" fill="url(#bg)" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M1 178C96 123 176 126 260 161c55 23 104 25 167-4v172H1V178Z" fill="#D4AF37" fill-opacity=".035"/>
+  <rect x="32" y="34" width="65" height="65" rx="19" fill="#101827" stroke="#B9A268" stroke-opacity=".8"/>
+  <path d="M54 48v11m21-11v11M50 59h29v13a10 10 0 0 1-10 10h-9a10 10 0 0 1-10-10V59Zm14 23v13" stroke="#E7D08A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="319" y="64" fill="#BEB39A" font-family="Arial,sans-serif" font-size="17" text-anchor="end">31 SKUs</text>
+  <text x="32" y="154" fill="#E3C979" font-family="Arial,sans-serif" font-size="25" font-weight="700">COPY</text>
+  <text x="32" y="186" fill="#E3C979" font-family="Arial,sans-serif" font-size="25" font-weight="700">CHARGERS</text>
+  <text x="32" y="214" fill="#AFB5BF" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">FAST POWER · WHOLESALE</text>
+  <ellipse cx="300" cy="262" rx="92" ry="17" fill="#000" fill-opacity=".55" filter="url(#shadow)"/>
+  <g transform="translate(211 105) rotate(-8 38 73)">
+    <rect x="0" y="23" width="76" height="125" rx="18" fill="#080D15" fill-opacity=".4"/>
+    <rect x="5" y="18" width="66" height="120" rx="17" fill="url(#charger)" stroke="#E9E6DD" stroke-opacity=".7"/>
+    <rect x="20" y="33" width="36" height="14" rx="5" fill="#263241"/><rect x="25" y="37" width="26" height="5" rx="2" fill="#D4AF37"/>
+    <path d="M26 18V2m24 16V2" stroke="#C6C9C8" stroke-width="6" stroke-linecap="round"/>
+    <path d="M21 70h34m-34 10h34" stroke="#89919A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(299 155) rotate(8 35 56)">
+    <rect x="0" y="15" width="67" height="102" rx="17" fill="#0B111B" stroke="#5D6671" stroke-width="2"/>
+    <rect x="10" y="26" width="47" height="77" rx="11" fill="#1C2736"/>
+    <rect x="20" y="36" width="27" height="11" rx="4" fill="#10161F" stroke="#7C8793"/>
+    <rect x="24" y="40" width="19" height="3" rx="1.5" fill="#D2B968"/>
+    <path d="M23 15V4m21 11V4" stroke="#B9BEC2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 117v25c0 11 10 17 22 17" stroke="#D1B768" stroke-width="5" stroke-linecap="round"/>
+    <rect x="52" y="153" width="22" height="11" rx="4" fill="#B5BBC0"/>
+  </g>
+  <circle cx="260" cy="280" r="4" fill="#D9C476"/><circle cx="271" cy="280" r="4" fill="#7CC9AF"/>
+</svg>
