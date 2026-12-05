@@ -11,6 +11,8 @@
     youtubeUrl: 'https://youtube.com/@uvstylo?si=yfDH8kzzRiBBDNd9', collections: {}, heroImages: []
   };
   const HERO_TITLES = ['Ambrane 4-in-1 accessories', 'boAt Nirvana audio', 'UV Stylo wireless audio', 'Portronics Adapto charger', 'Zebronics Thump 805 speaker', 'vivo TWS 3e earbuds', 'OnePlus Nord Buds 4', 'realme Buds Air8 Pro', 'Fire TV Stick HD', 'Portronics See More. Tell More.'];
+  const ALL_PRODUCT_TYPES = ['Earbuds & buds','Earphones','Neckbands','Headphones','Smartwatches','Trimmers','Speakers & soundbars','Power banks','Chargers & adapters','Car chargers','Data cables','Microphones','Gimbals','Tripods','Phone holders','Mice','Keyboards','Streaming devices','Pen drives','Other accessories'];
+  const CATEGORY_PRODUCT_TYPES = {original:ALL_PRODUCT_TYPES,copy:ALL_PRODUCT_TYPES,imported:ALL_PRODUCT_TYPES,original_chargers:['Chargers & adapters','Car chargers','Data cables'],copy_chargers:['Chargers & adapters','Car chargers','Data cables'],original_cables:['Data cables'],copy_cables:['Data cables'],watches:['Smartwatches'],speakers:['Speakers & soundbars'],digitek:['Microphones','Gimbals','Tripods','Phone holders','Mice','Other accessories'],portronics:['Earbuds & buds','Earphones','Neckbands','Headphones','Smartwatches','Trimmers','Speakers & soundbars','Power banks','Chargers & adapters','Data cables','Microphones','Gimbals','Tripods','Phone holders','Mice','Keyboards','Other accessories']};
   const DEFAULT_HERO_IMAGES = ['assets/collections/original-chargers.png','assets/collections/original.svg','assets/collections/original.svg','assets/collections/original-chargers.svg','assets/collections/imported.png','assets/collections/original.svg','assets/collections/original.svg','assets/collections/original.svg','assets/products/original-251.jpg','assets/collections/original.svg'];
   const $ = id => document.getElementById(id);
   const safeRead = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -50,9 +52,16 @@
     $('categoryFilter').insertAdjacentHTML('beforeend', options);
     $('editCategory').innerHTML = options;
   }
+  function fillProductTypeSelect(selected = '') {
+    const options = CATEGORY_PRODUCT_TYPES[$('editCategory').value] || ALL_PRODUCT_TYPES;
+    $('editSubcategory').innerHTML = `<option value="">Auto-detect from name/model</option>${options.map(type => `<option value="${escape(type)}">${escape(type)}</option>`).join('')}`;
+    if (selected && !options.includes(selected)) $('editSubcategory').insertAdjacentHTML('beforeend', `<option value="${escape(selected)}">${escape(selected)}</option>`);
+    $('editSubcategory').value = selected || '';
+  }
   function productRow(product) {
     const image = product.img || 'assets/collections/original.svg';
-    return `<tr><td><div class="product-cell"><img class="product-thumb" src="${escape(image)}" alt="" loading="lazy" onerror="this.src='assets/collections/original.svg'"><span class="product-info"><b>${escape(product.name)}</b><small>${escape(product.id)} · ${escape(product.model)}</small></span></div></td><td><span class="category-chip">${escape(categoryName(product.category))}</span></td><td>${Number(product.moq) || 1} pcs</td><td class="price-cell">${money(product.price)}</td><td><span class="status-chip ${product.status === 'STOCK OUT' ? 'off' : ''}">${escape(product.status || 'AVAILABLE')}</span></td><td><button class="edit-row" data-edit="${escape(product.id)}" aria-label="Edit ${escape(product.name)}">✎</button></td></tr>`;
+    const type = product.subcategory ? `<small class="category-type">${escape(product.subcategory)}</small>` : '';
+    return `<tr><td><div class="product-cell"><img class="product-thumb" src="${escape(image)}" alt="" loading="lazy" onerror="this.src='assets/collections/original.svg'"><span class="product-info"><b>${escape(product.name)}</b><small>${escape(product.id)} · ${escape(product.model)}</small></span></div></td><td><span class="category-chip">${escape(categoryName(product.category))}</span>${type}</td><td>${Number(product.moq) || 1} pcs</td><td class="price-cell">${money(product.price)}</td><td><span class="status-chip ${product.status === 'STOCK OUT' ? 'off' : ''}">${escape(product.status || 'AVAILABLE')}</span></td><td><button class="edit-row" data-edit="${escape(product.id)}" aria-label="Edit ${escape(product.name)}">✎</button></td></tr>`;
   }
   function renderProducts() {
     const term = $('productSearch').value.trim().toLowerCase(), category = $('categoryFilter').value, status = $('statusFilter').value;
@@ -70,6 +79,7 @@
     $('dialogTitle').textContent = product.id.startsWith('custom-') ? 'Add product' : 'Edit product';
     $('editId').value = product.id; $('editName').value = product.name || ''; $('editModel').value = product.model || '';
     $('editCategory').value = product.category || catalog.categories[0]?.id || '';
+    fillProductTypeSelect(product.subcategory || '');
     $('editMoq').value = product.moq || 1; $('editPrice').value = Number(product.price || 0);
     $('editStatus').value = product.status || 'AVAILABLE'; $('editPhotoUrl').value = product.img || '';
     photoDraft = product.img || '';
@@ -170,7 +180,8 @@
     $('closeDialog').addEventListener('click', closeEditor); $('cancelDialog').addEventListener('click', closeEditor);
     $('editPhotoUrl').addEventListener('input', () => { photoDraft = $('editPhotoUrl').value.trim(); $('editPhotoPreview').src = photoDraft || 'assets/collections/original.svg'; });
     $('editPhotoFile').addEventListener('change', event => previewUpload(event.target, $('editPhotoPreview'), data => { photoDraft = data; $('editPhotoUrl').value = ''; }, 1200));
-    $('productForm').addEventListener('submit', event => { event.preventDefault(); const product = products.find(item => item.id === $('editId').value); if (!product) return; Object.assign(product,{name:$('editName').value.trim(),model:$('editModel').value.trim(),category:$('editCategory').value,moq:Math.max(1,Number($('editMoq').value)),price:Math.max(0,Number($('editPrice').value)),status:$('editStatus').value,img:photoDraft||$('editPhotoUrl').value.trim(),deleted:false}); if (persistProducts()) { $('productDialog').close(); renderProducts(); toast('Product saved and shared'); } });
+    $('editCategory').addEventListener('change', () => fillProductTypeSelect());
+    $('productForm').addEventListener('submit', event => { event.preventDefault(); const product = products.find(item => item.id === $('editId').value); if (!product) return; Object.assign(product,{name:$('editName').value.trim(),model:$('editModel').value.trim(),category:$('editCategory').value,subcategory:$('editSubcategory').value,moq:Math.max(1,Number($('editMoq').value)),price:Math.max(0,Number($('editPrice').value)),status:$('editStatus').value,img:photoDraft||$('editPhotoUrl').value.trim(),deleted:false}); if (persistProducts()) { $('productDialog').close(); renderProducts(); toast('Product saved and shared'); } });
     $('deleteProduct').addEventListener('click', () => { const product=products.find(item=>item.id===$('editId').value); if (!product || !confirm(`Remove “${product.name}” from the live catalog?`)) return; removedProducts.push({...product,deleted:true}); products=products.filter(item=>item.id!==product.id); persistProducts(); $('productDialog').close(); renderProducts(); toast('Product removed from live catalog'); });
     $('saveCollections').addEventListener('click', () => { persistSettings(); toast('Collection edits saved and shared'); });
     $('saveStore').addEventListener('click', () => { collectSettings(); if (!settings.ownerWhatsapp || !settings.address) { toast('WhatsApp and store address are required.'); return; } if (persistSettings()) toast('Store details saved and shared'); });
