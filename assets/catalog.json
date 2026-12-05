@@ -4308,7 +4308,8 @@
       "moq": 1,
       "price": 900,
       "status": "AVAILABLE",
-      "img": "assets/products/original-180.jpg"
+      "img": "assets/products/original-180.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-181",
@@ -4318,7 +4319,8 @@
       "moq": 1,
       "price": 1050,
       "status": "AVAILABLE",
-      "img": "assets/products/original-181.jpg"
+      "img": "assets/products/original-181.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-182",
@@ -4328,7 +4330,8 @@
       "moq": 1,
       "price": 1680,
       "status": "AVAILABLE",
-      "img": "assets/products/original-182.jpg"
+      "img": "assets/products/original-182.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-183",
@@ -4338,7 +4341,8 @@
       "moq": 1,
       "price": 1250,
       "status": "AVAILABLE",
-      "img": "assets/products/original-183.jpg"
+      "img": "assets/products/original-183.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-184",
@@ -4348,7 +4352,8 @@
       "moq": 1,
       "price": 1780,
       "status": "AVAILABLE",
-      "img": "assets/products/original-184.jpg"
+      "img": "assets/products/original-184.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-185",
