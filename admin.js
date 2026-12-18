@@ -21,7 +21,7 @@
   const money = value => '₹' + Number(value || 0).toLocaleString('en-IN');
   const initialSettings = {...DEFAULTS, ...safeRead(SETTINGS_KEY, {})};
   let catalog = {categories: [], products: []}, products = [], settings = initialSettings;
-  let visibleLimit = 120, photoDraft = '', removedProducts = [], cloudReady = false, authMode = 'signin', publishQueue = Promise.resolve();
+  let visibleLimit = 120, photoDraft = '', removedProducts = [], cloudReady = false, authMode = 'signin', publishQueue = Promise.resolve(), visitsData = null, visitsLoading = null;
 
   function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); }
   function categoryName(id) { return settings.collections?.[id]?.title || catalog.categories.find(category => category.id === id)?.title || id || 'Unassigned'; }
@@ -143,11 +143,50 @@
   function showView(name) {
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === `view-${name}`));
     document.querySelectorAll('.side-link').forEach(link => link.classList.toggle('active', link.dataset.view === name));
-    $('pageTitle').textContent = ({overview:'Overview',products:'Products',collections:'Collections',store:'Store details',hero:'Hero media'})[name] || 'Overview';
+    $('pageTitle').textContent = ({overview:'Overview',products:'Products',collections:'Collections',store:'Store details',hero:'Hero media',visitors:'Site visitors'})[name] || 'Overview';
     if (name === 'products') renderProducts();
     if (name === 'collections') renderCollections();
     if (name === 'hero') renderHero();
+    if (name === 'visitors') loadVisits();
     window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  function renderVisits() {
+    if (!Array.isArray(visitsData)) return;
+    const rows = visitsData;
+    const unique = new Set(rows.map(row => row.visitor_id).filter(Boolean));
+    const locations = new Set(rows.map(row => [row.city, row.country_region, row.country_code].filter(Boolean).join(', ')).filter(Boolean));
+    const sources = new Set(rows.map(row => row.referrer_host).filter(Boolean));
+    $('visitCount').textContent = rows.length.toLocaleString('en-IN');
+    $('visitorCount').textContent = unique.size.toLocaleString('en-IN');
+    $('locationCount').textContent = locations.size.toLocaleString('en-IN');
+    $('sourceCount').textContent = sources.size.toLocaleString('en-IN');
+    $('visitsUpdated').textContent = `Updated ${new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'})}`;
+    $('visitRows').innerHTML = rows.map(row => {
+      const date = new Date(row.visited_at);
+      const when = Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'});
+      const place = [row.city, row.country_region, row.country_code].filter(Boolean).join(', ') || 'Unavailable';
+      const visitor = String(row.visitor_id || 'unknown').replace(/-/g, '').slice(0, 8).toUpperCase();
+      return `<tr><td>Visitor ${escape(visitor)}</td><td>${escape(when)}</td><td><span class="visitor-page" title="${escape(row.page_path || '/')}">${escape(row.page_path || '/')}</span></td><td>${escape(place)}</td><td>${escape(row.referrer_host || 'Direct')}</td><td>${escape([row.device_type, row.browser].filter(Boolean).join(' · ') || 'Unknown')}</td></tr>`;
+    }).join('') || '<tr><td colspan="6" class="empty-row">No consent-enabled visits have been recorded yet.</td></tr>';
+    $('visitsFootnote').textContent = rows.length === 500 ? 'Showing the latest 500 visits. Export now to keep a local copy.' : `${rows.length.toLocaleString('en-IN')} recent consent-enabled sessions shown.`;
+  }
+  async function loadVisits(force = false) {
+    if (visitsLoading) return visitsLoading;
+    if (visitsData && !force) { renderVisits(); return; }
+    $('visitRows').innerHTML = '<tr><td colspan="6" class="empty-row">Loading visit records…</td></tr>';
+    visitsLoading = window.UVStyloCloud.loadVisits().then(rows => { visitsData = rows || []; renderVisits(); }).catch(error => {
+      $('visitRows').innerHTML = `<tr><td colspan="6" class="empty-row">Could not load visits: ${escape(error.message || 'Please try again.')}</td></tr>`;
+      $('visitsUpdated').textContent = 'Not available';
+    }).finally(() => { visitsLoading = null; });
+    return visitsLoading;
+  }
+  function exportVisits() {
+    if (!Array.isArray(visitsData) || !visitsData.length) { toast('There are no visit records to export.'); return; }
+    const columns = ['visited_at','visitor_id','page_path','referrer_host','device_type','browser','city','country_region','country_code'];
+    const cell = value => { let safe = String(value ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g, '""'); if (/^[=+\-@]/.test(safe)) safe = `'${safe}`; return `"${safe}"`; };
+    const csv = [columns.map(cell).join(','), ...visitsData.map(row => columns.map(key => cell(row[key])).join(','))].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); const link = document.createElement('a');
+    link.href = url; link.download = `uv-stylo-visits-${new Date().toISOString().slice(0,10)}.csv`; link.click(); URL.revokeObjectURL(url);
   }
   function exportBackup() {
     const payload = {format:'uv-stylo-store-backup', version:1, exportedAt:new Date().toISOString(), products:[...products,...removedProducts], settings};
@@ -172,6 +211,7 @@
     $('statProducts').textContent = products.length.toLocaleString('en-IN'); $('productNavCount').textContent = products.length.toLocaleString('en-IN'); $('statCollections').textContent = catalog.categories.length;
     fillCategorySelects(); loadSettingsForm(); renderProducts();
     document.querySelectorAll('.side-link').forEach(link => link.addEventListener('click', () => showView(link.dataset.view)));
+    $('refreshVisits').addEventListener('click', () => loadVisits(true)); $('exportVisits').addEventListener('click', exportVisits);
     document.querySelectorAll('[data-open-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.openView)));
     $('productSearch').addEventListener('input', () => { visibleLimit = 120; renderProducts(); }); $('categoryFilter').addEventListener('change', renderProducts); $('statusFilter').addEventListener('change', renderProducts);
     $('showMore').addEventListener('click', () => { visibleLimit += 120; renderProducts(); });

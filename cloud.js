@@ -64,6 +64,12 @@
     const rows = await request('/rest/v1/catalog_state?select=id,categories,products,settings,updated_at&id=eq.main');
     return rows?.[0] || null;
   }
+  async function recordVisit(visit) {
+    return request('/rest/v1/site_visits', {method:'POST', headers:{'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(visit)});
+  }
+  async function loadVisits() {
+    return request('/rest/v1/site_visits?select=visited_at,visitor_id,page_path,referrer_host,device_type,browser,city,country_region,country_code&order=visited_at.desc&limit=500', {auth:true});
+  }
   async function saveCatalog(state) {
     const current = await getSession();
     if (!current?.user?.email || current.user.email.toLowerCase() !== OWNER_EMAIL) throw new Error('Sign in with the owner account to publish changes.');
@@ -94,5 +100,5 @@
       return state;
     } catch { return null; }
   }
-  window.UVStyloCloud = { ownerEmail:OWNER_EMAIL, getSession, signIn, signUp, signOut, loadCatalog, saveCatalog, uploadImage, loadPublicIntoLocalStorage };
+  window.UVStyloCloud = { ownerEmail:OWNER_EMAIL, getSession, signIn, signUp, signOut, loadCatalog, saveCatalog, recordVisit, loadVisits, uploadImage, loadPublicIntoLocalStorage };
 })();
