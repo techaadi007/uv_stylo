@@ -408,7 +408,7 @@
     function readStore(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch{return fallback}}
     function persist(){try{localStorage.setItem('uvstylo_buyer',JSON.stringify(buyer));localStorage.setItem('uvstylo_cart',JSON.stringify(cart))}catch{}}
     const categoriesEl=document.getElementById('categories'), grid=document.getElementById('productGrid');
-    function requiresSubcategory(categoryId){return categoryId==='original'}
+    function requiresSubcategory(categoryId){return categoryId==='original'||categoryId==='copy'}
     function normalizeSearch(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
     function productSearchMatches(product){if(!query)return true;const text=normalizeSearch(`${product.name} ${product.model} ${product.id}`),terms=query.split(/\s+/).filter(Boolean);return terms.every(term=>text.includes(term))||text.replace(/\s/g,'').includes(query.replace(/\s/g,''))}
     function isSpeakerProduct(product){const name=product.name.toLowerCase(),model=product.model.toLowerCase();if(name.includes('headphone'))return false;if(product.category==='copy'&&/mz speaker|marshall speaker/.test(model))return true;if(model==='boat speakers and soundbar')return true;if(model==='portronics headphone and speaker')return /sound drum|sono|apollo/.test(name);if(model==='zebronics headphone and speaker')return true;if(model==='lapcare speaker/keyboard/mouse')return /speaker|go beat/.test(name);return /speaker|soundbar/.test(name)}
