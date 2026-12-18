@@ -2478,7 +2478,8 @@
       "moq": 1,
       "price": 730,
       "status": "AVAILABLE",
-      "img": "assets/products/brand-72.jpg"
+      "img": "assets/products/brand-72.jpg",
+      "subcategory": "Keyboards"
     },
     {
       "id": "brand-73",
@@ -3418,7 +3419,8 @@
       "moq": 1,
       "price": 820,
       "status": "AVAILABLE",
-      "img": "assets/products/original-91.jpg"
+      "img": "assets/products/original-91.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-92",
@@ -3428,7 +3430,8 @@
       "moq": 1,
       "price": 1100,
       "status": "AVAILABLE",
-      "img": "assets/products/original-92.jpg"
+      "img": "assets/products/original-92.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-93",
@@ -3438,7 +3441,8 @@
       "moq": 1,
       "price": 820,
       "status": "AVAILABLE",
-      "img": "assets/products/original-93.jpg"
+      "img": "assets/products/original-93.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-94",
@@ -3448,7 +3452,8 @@
       "moq": 1,
       "price": 1030,
       "status": "AVAILABLE",
-      "img": "assets/products/original-94.jpg"
+      "img": "assets/products/original-94.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-95",
@@ -3458,7 +3463,8 @@
       "moq": 1,
       "price": 2350,
       "status": "AVAILABLE",
-      "img": "assets/products/original-95.jpg"
+      "img": "assets/products/original-95.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-96",
@@ -3468,7 +3474,8 @@
       "moq": 1,
       "price": 850,
       "status": "AVAILABLE",
-      "img": "assets/products/original-96.jpg"
+      "img": "assets/products/original-96.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-97",
@@ -3478,7 +3485,8 @@
       "moq": 1,
       "price": 820,
       "status": "AVAILABLE",
-      "img": "assets/products/original-97.jpg"
+      "img": "assets/products/original-97.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-98",
@@ -3488,7 +3496,8 @@
       "moq": 1,
       "price": 1240,
       "status": "AVAILABLE",
-      "img": "assets/products/original-98.jpg"
+      "img": "assets/products/original-98.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-99",
@@ -3498,7 +3507,8 @@
       "moq": 1,
       "price": 1180,
       "status": "AVAILABLE",
-      "img": "assets/products/original-99.jpg"
+      "img": "assets/products/original-99.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-100",
@@ -3508,7 +3518,8 @@
       "moq": 1,
       "price": 720,
       "status": "AVAILABLE",
-      "img": "assets/products/original-100.jpg"
+      "img": "assets/products/original-100.jpg",
+      "subcategory": "Power banks"
     },
     {
       "id": "original-101",
@@ -4238,7 +4249,8 @@
       "moq": 1,
       "price": 100,
       "status": "AVAILABLE",
-      "img": "assets/products/original-173.jpg"
+      "img": "assets/products/original-173.jpg",
+      "subcategory": "Data cables"
     },
     {
       "id": "original-174",
@@ -4248,7 +4260,8 @@
       "moq": 1,
       "price": 100,
       "status": "AVAILABLE",
-      "img": "assets/products/original-174.jpg"
+      "img": "assets/products/original-174.jpg",
+      "subcategory": "Data cables"
     },
     {
       "id": "original-175",
@@ -4258,7 +4271,8 @@
       "moq": 1,
       "price": 150,
       "status": "AVAILABLE",
-      "img": "assets/products/original-175.jpg"
+      "img": "assets/products/original-175.jpg",
+      "subcategory": "Data cables"
     },
     {
       "id": "original-176",
@@ -4268,7 +4282,8 @@
       "moq": 1,
       "price": 200,
       "status": "AVAILABLE",
-      "img": "assets/products/original-176.jpg"
+      "img": "assets/products/original-176.jpg",
+      "subcategory": "Data cables"
     },
     {
       "id": "original-177",
@@ -4278,7 +4293,8 @@
       "moq": 1,
       "price": 200,
       "status": "AVAILABLE",
-      "img": "assets/products/original-177.jpg"
+      "img": "assets/products/original-177.jpg",
+      "subcategory": "Data cables"
     },
     {
       "id": "original-178",
@@ -4383,7 +4399,8 @@
       "moq": 1,
       "price": 580,
       "status": "AVAILABLE",
-      "img": "assets/products/original-187.jpg"
+      "img": "assets/products/original-187.jpg",
+      "subcategory": "Headphones"
     },
     {
       "id": "original-188",
@@ -4393,7 +4410,8 @@
       "moq": 1,
       "price": 1150,
       "status": "AVAILABLE",
-      "img": "assets/products/original-188.jpg"
+      "img": "assets/products/original-188.jpg",
+      "subcategory": "Headphones"
     },
     {
       "id": "original-189",
@@ -4403,7 +4421,8 @@
       "moq": 1,
       "price": 720,
       "status": "AVAILABLE",
-      "img": "assets/products/original-189.jpg"
+      "img": "assets/products/original-189.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-190",
@@ -4413,7 +4432,8 @@
       "moq": 1,
       "price": 1050,
       "status": "AVAILABLE",
-      "img": "assets/products/original-190.jpg"
+      "img": "assets/products/original-190.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-191",
@@ -4423,7 +4443,8 @@
       "moq": 1,
       "price": 2600,
       "status": "AVAILABLE",
-      "img": "assets/products/original-191.jpg"
+      "img": "assets/products/original-191.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-192",
@@ -4433,7 +4454,8 @@
       "moq": 1,
       "price": 2400,
       "status": "AVAILABLE",
-      "img": "assets/products/original-192.jpg"
+      "img": "assets/products/original-192.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-193",
@@ -4443,7 +4465,8 @@
       "moq": 1,
       "price": 7200,
       "status": "AVAILABLE",
-      "img": "assets/products/original-193.jpg"
+      "img": "assets/products/original-193.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-194",
@@ -4453,7 +4476,8 @@
       "moq": 1,
       "price": 4800,
       "status": "AVAILABLE",
-      "img": "assets/products/original-194.jpg"
+      "img": "assets/products/original-194.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-195",
@@ -4463,7 +4487,8 @@
       "moq": 1,
       "price": 3300,
       "status": "AVAILABLE",
-      "img": "assets/products/original-195.jpg"
+      "img": "assets/products/original-195.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-196",
@@ -4473,7 +4498,8 @@
       "moq": 1,
       "price": 2100,
       "status": "AVAILABLE",
-      "img": "assets/products/original-196.jpg"
+      "img": "assets/products/original-196.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-197",
@@ -4573,7 +4599,8 @@
       "moq": 1,
       "price": 250,
       "status": "AVAILABLE",
-      "img": "assets/products/original-206.jpg"
+      "img": "assets/products/original-206.jpg",
+      "subcategory": "Speakers & soundbars"
     },
     {
       "id": "original-207",
@@ -4583,7 +4610,8 @@
       "moq": 1,
       "price": 85,
       "status": "AVAILABLE",
-      "img": "assets/products/original-207.jpg"
+      "img": "assets/products/original-207.jpg",
+      "subcategory": "Mouse"
     },
     {
       "id": "original-208",
@@ -4593,7 +4621,8 @@
       "moq": 1,
       "price": 210,
       "status": "AVAILABLE",
-      "img": "assets/products/original-208.jpg"
+      "img": "assets/products/original-208.jpg",
+      "subcategory": "Mouse"
     },
     {
       "id": "original-209",
@@ -4603,7 +4632,8 @@
       "moq": 1,
       "price": 220,
       "status": "AVAILABLE",
-      "img": "assets/products/original-209.jpg"
+      "img": "assets/products/original-209.jpg",
+      "subcategory": "Keyboards"
     },
     {
       "id": "original-210",
